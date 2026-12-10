@@ -66,7 +66,7 @@ export function TopHud({
           </span>
           <div className="leading-tight">
             <div className="text-sm font-semibold tracking-tight text-slate-100">
-              Aether Observatory
+              Your repository, as a galaxy
             </div>
             <div className="font-mono text-[11px] text-slate-400">
               {meta.mode === "static-demo" ? "STATIC SNAPSHOT" : "LIVE LOCAL"}
@@ -106,7 +106,7 @@ export function TopHud({
             title="Analyze a local repository"
           >
             <FolderPlus className="h-3.5 w-3.5" />
-            <span>+ Repo</span>
+            <span>Generate galaxy</span>
           </button>
         </div>
       </div>

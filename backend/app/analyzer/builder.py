@@ -58,6 +58,118 @@ def _infer_cluster_role(cluster_path: str) -> tuple[ClusterRole, str]:
     return "other", "#38BDF8"
 
 
+def _layout_cluster_centers(
+    cluster_names: list[str],
+    cluster_radii: dict[str, float],
+    cluster_links: dict[tuple[str, str], int],
+    cluster_scores: dict[str, float],
+) -> dict[str, tuple[float, float]]:
+    if not cluster_names:
+        return {}
+
+    ordered = sorted(cluster_names)
+    core = min(ordered, key=lambda name: (-cluster_scores[name], name))
+    if len(ordered) == 1:
+        return {core: (0.0, 0.0)}
+
+    order_index = {name: idx for idx, name in enumerate(ordered)}
+    max_radius = max(cluster_radii.values())
+    core_radius = cluster_radii[core]
+    positions: dict[str, tuple[float, float]] = {core: (0.0, 0.0)}
+    for idx, name in enumerate(name for name in ordered if name != core):
+        angle = idx * 2.399963229728653
+        distance = core_radius + cluster_radii[name] + 150.0 + math.sqrt(idx + 1) * max_radius * 0.7
+        positions[name] = (
+            math.cos(angle) * distance,
+            math.sin(angle) * distance,
+        )
+
+    links = [
+        (source, target, weight)
+        for (source, target), weight in sorted(cluster_links.items())
+        if source in positions and target in positions
+    ]
+    max_score = max(cluster_scores.values(), default=0.0)
+    iterations = max(35, min(100, round(800 / math.sqrt(len(ordered)))))
+
+    for iteration in range(iterations):
+        forces = {name: [0.0, 0.0] for name in ordered}
+
+        for i, first in enumerate(ordered):
+            ax, ay = positions[first]
+            for second in ordered[i + 1 :]:
+                bx, by = positions[second]
+                dx = bx - ax
+                dy = by - ay
+                distance = math.hypot(dx, dy)
+                if distance < 1e-6:
+                    angle = (i + order_index[second]) * 2.399963229728653
+                    dx, dy = math.cos(angle), math.sin(angle)
+                    distance = 1.0
+
+                min_distance = cluster_radii[first] + cluster_radii[second] + 105.0
+                if distance < min_distance:
+                    push = (min_distance - distance) * 0.08
+                    fx = dx / distance * push
+                    fy = dy / distance * push
+                    forces[first][0] -= fx
+                    forces[first][1] -= fy
+                    forces[second][0] += fx
+                    forces[second][1] += fy
+
+        for source, target, weight in links:
+            sx, sy = positions[source]
+            tx, ty = positions[target]
+            dx = tx - sx
+            dy = ty - sy
+            distance = math.hypot(dx, dy)
+            if distance < 1e-6:
+                continue
+            ideal_distance = cluster_radii[source] + cluster_radii[target] + 145.0
+            if distance > ideal_distance:
+                pull = min((distance - ideal_distance) * 0.012 * math.sqrt(weight), 8.0)
+                fx = dx / distance * pull
+                fy = dy / distance * pull
+                forces[source][0] += fx
+                forces[source][1] += fy
+                forces[target][0] -= fx
+                forces[target][1] -= fy
+
+        cooling = 1.0 - 0.55 * iteration / iterations
+        max_step = 16.0 * cooling
+        updated = {core: (0.0, 0.0)}
+        for name in ordered:
+            if name == core:
+                continue
+
+            x, y = positions[name]
+            distance = math.hypot(x, y)
+            score_ratio = cluster_scores[name] / max_score if max_score > 0 else 0.0
+            target_radius = (
+                core_radius
+                + 80.0
+                + (1.0 - score_ratio) * (max_radius * 1.5 + 220.0)
+            )
+            if distance > 1e-6:
+                radial_force = (distance - target_radius) * 0.012
+                forces[name][0] -= x / distance * radial_force
+                forces[name][1] -= y / distance * radial_force
+
+            fx, fy = forces[name]
+            magnitude = math.hypot(fx, fy)
+            if magnitude > max_step:
+                scale = max_step / magnitude
+                fx *= scale
+                fy *= scale
+            updated[name] = (x + fx, y + fy)
+        positions = updated
+
+    return {
+        name: (round(positions[name][0], 1), round(positions[name][1], 1))
+        for name in ordered
+    }
+
+
 def analyze_repository(
     repo_path: Path, max_commits: int = 50, mode: str = "live-local"
 ) -> GalaxyGraph:
@@ -109,23 +221,53 @@ def analyze_repository(
         files_by_cluster[parent].append(f)
 
     cluster_names = sorted(files_by_cluster.keys())
-    num_clusters = len(cluster_names)
+    is_entry_by_path: dict[str, bool] = {}
+    is_hub_by_path: dict[str, bool] = {}
+    file_scores: dict[str, float] = {}
+    for f in scanned:
+        indeg = in_degree[f.rel_path]
+        outdeg = out_degree[f.rel_path]
+        fname = posixpath.basename(f.rel_path)
+        is_entry = fname in _ENTRY_POINT_NAMES or (indeg == 0 and outdeg >= 2)
+        is_hub = indeg >= 3 or (indeg + outdeg) >= 4
+        is_entry_by_path[f.rel_path] = is_entry
+        is_hub_by_path[f.rel_path] = is_hub
+        file_scores[f.rel_path] = indeg + outdeg + (2.0 if is_entry else 0.0)
 
-    # Place clusters in a well-spaced golden-angle spiral so circles don't overlap
+    cluster_radii: dict[str, float] = {}
+    cluster_scores: dict[str, float] = {}
+    for cname, cfiles in files_by_cluster.items():
+        total_loc = sum(f.loc for f in cfiles)
+        cluster_radii[cname] = max(
+            85.0,
+            45.0 + math.sqrt(len(cfiles)) * 25.0 + math.log1p(total_loc) * 3.0,
+        )
+        cluster_scores[cname] = sum(file_scores[f.rel_path] for f in cfiles) + len(cfiles) * 0.01
+
+    cluster_links: dict[tuple[str, str], int] = defaultdict(int)
+    for source, target, _kind in raw_edges:
+        source_cluster = posixpath.dirname(source) or "."
+        target_cluster = posixpath.dirname(target) or "."
+        if source_cluster == target_cluster:
+            continue
+        key = tuple(sorted((source_cluster, target_cluster)))
+        cluster_links[key] += 1
+
+    centers = _layout_cluster_centers(
+        cluster_names,
+        cluster_radii,
+        dict(cluster_links),
+        cluster_scores,
+    )
+
+    # Place directory clusters by dependency, centrality, and relative size.
     clusters: list[ClusterNode] = []
     cluster_centers: dict[str, tuple[float, float, float]] = {}
 
-    for idx, cname in enumerate(cluster_names):
+    for cname in cluster_names:
         cfiles = files_by_cluster[cname]
-        radius = max(85.0, 58.0 + math.sqrt(len(cfiles)) * 34.0)
-
-        if num_clusters == 1:
-            cx, cy = 0.0, 0.0
-        else:
-            angle = idx * 2.399963229728653  # golden angle in radians
-            ring_dist = 190.0 + math.sqrt(idx + 1) * 165.0
-            cx = round(math.cos(angle) * ring_dist, 1)
-            cy = round(math.sin(angle) * ring_dist, 1)
+        cx, cy = centers[cname]
+        radius = cluster_radii[cname]
 
         role, color = _infer_cluster_role(cname)
         has_alert = any(f.rel_path in cycle_nodes for f in cfiles)
@@ -150,26 +292,27 @@ def analyze_repository(
     # Place nodes inside their cluster using a phyllotaxis / golden-angle spiral
     nodes: list[GraphNode] = []
     for cname in cluster_names:
-        cfiles = files_by_cluster[cname]
+        cfiles = sorted(
+            files_by_cluster[cname],
+            key=lambda f: (-file_scores[f.rel_path], f.rel_path),
+        )
         cx, cy, radius = cluster_centers[cname]
         cluster_role, _ = _infer_cluster_role(cname)
         n_count = len(cfiles)
 
-        for i, f in enumerate(cfiles):
+        for rank, f in enumerate(cfiles):
             if n_count == 1:
                 nx, ny = cx, cy
             else:
-                r = radius * 0.68 * math.sqrt((i + 0.5) / n_count)
-                theta = i * 2.399963229728653
+                r = radius * 0.68 * math.sqrt((rank + 0.5) / n_count)
+                theta = rank * 2.399963229728653
                 nx = round(cx + math.cos(theta) * r, 1)
                 ny = round(cy + math.sin(theta) * r, 1)
 
             parsed = parsed_by_path[f.rel_path]
             fname = posixpath.basename(f.rel_path)
-            indeg = in_degree[f.rel_path]
-            outdeg = out_degree[f.rel_path]
-            is_entry = fname in _ENTRY_POINT_NAMES or (indeg == 0 and outdeg >= 2)
-            is_hub = indeg >= 3 or (indeg + outdeg) >= 4
+            is_entry = is_entry_by_path[f.rel_path]
+            is_hub = is_hub_by_path[f.rel_path]
             in_cycle = f.rel_path in cycle_nodes
 
             node_role: NodeRole = "module"

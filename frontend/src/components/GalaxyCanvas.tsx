@@ -26,6 +26,19 @@ function hexToRgba(hex: string, alpha: number): string {
   return `rgba(${r}, ${g}, ${b}, ${alpha})`;
 }
 
+function findCoreClusterId(clusters: GalaxyGraph["clusters"]): string | null {
+  let coreId: string | null = null;
+  let closestDistance = Number.POSITIVE_INFINITY;
+  for (const cluster of clusters) {
+    const distance = Math.hypot(cluster.x, cluster.y);
+    if (distance < closestDistance) {
+      coreId = cluster.id;
+      closestDistance = distance;
+    }
+  }
+  return coreId;
+}
+
 const drawDarkNodeLabel: Settings["defaultDrawNodeLabel"] = (context, data, settings) => {
   if (!data.label) return;
   const size = settings.labelSize;
@@ -133,13 +146,19 @@ export function GalaxyCanvas({
     const container = containerRef.current;
     if (!container) return;
 
+    const coreClusterId = findCoreClusterId(data.clusters);
+
     const graph = new Graph({ multi: true, type: "directed" });
 
     for (const node of data.nodes) {
-      const size = Math.max(4.5, Math.min(16, 4 + Math.sqrt(node.loc) * 0.28));
+      const baseSize = Math.max(4.5, Math.min(16, 4 + Math.sqrt(node.loc) * 0.28));
+      const isCoreHub =
+        node.clusterId === coreClusterId && (node.isHub || node.isEntryPoint);
+      const size = isCoreHub ? baseSize * 1.3 : baseSize;
       let color = "#38BDF8";
       if (node.inCycle || node.role === "alert") color = "#FB7185";
       else if (node.role === "data") color = "#A78BFA";
+      if (isCoreHub && !node.inCycle) color = "#FDE68A";
 
       graph.addNode(node.id, {
         x: node.x,
@@ -290,6 +309,30 @@ export function GalaxyCanvas({
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
 
+    const nodeById = new Map(data.nodes.map((node) => [node.id, node]));
+    const nodeCountByCluster = new Map<string, number>();
+    const incidentEdgesByCluster = new Map<string, number>();
+    for (const node of data.nodes) {
+      nodeCountByCluster.set(node.clusterId, (nodeCountByCluster.get(node.clusterId) ?? 0) + 1);
+    }
+    for (const edge of data.edges) {
+      const sourceCluster = nodeById.get(edge.source)?.clusterId;
+      const targetCluster = nodeById.get(edge.target)?.clusterId;
+      if (sourceCluster) {
+        incidentEdgesByCluster.set(
+          sourceCluster,
+          (incidentEdgesByCluster.get(sourceCluster) ?? 0) + 1
+        );
+      }
+      if (targetCluster) {
+        incidentEdgesByCluster.set(
+          targetCluster,
+          (incidentEdgesByCluster.get(targetCluster) ?? 0) + 1
+        );
+      }
+    }
+    const coreClusterId = findCoreClusterId(data.clusters);
+
     let rafId = 0;
 
     const render = (timeMs: number) => {
@@ -325,6 +368,12 @@ export function GalaxyCanvas({
           const center = sigma.graphToViewport({ x: cluster.x, y: cluster.y });
           const edgePt = sigma.graphToViewport({ x: cluster.x + cluster.radius, y: cluster.y });
           const pxRadius = Math.max(24, Math.hypot(edgePt.x - center.x, edgePt.y - center.y));
+          const nodeCount = nodeCountByCluster.get(cluster.id) ?? 1;
+          const density = Math.min(
+            1,
+            (incidentEdgesByCluster.get(cluster.id) ?? 0) / (nodeCount * 2)
+          );
+          const isCore = cluster.id === coreClusterId;
 
           // Soft radial nebula glow
           const grad = ctx.createRadialGradient(
@@ -335,8 +384,9 @@ export function GalaxyCanvas({
             center.y,
             pxRadius * 1.15
           );
-          grad.addColorStop(0, hexToRgba(cluster.color, 0.11 * dimOpacity));
-          grad.addColorStop(0.65, hexToRgba(cluster.color, 0.04 * dimOpacity));
+          const glowStrength = 0.07 + density * 0.11 + (isCore ? 0.08 : 0);
+          grad.addColorStop(0, hexToRgba(cluster.color, glowStrength * dimOpacity));
+          grad.addColorStop(0.65, hexToRgba(cluster.color, glowStrength * 0.36 * dimOpacity));
           grad.addColorStop(1, "rgba(6, 9, 19, 0)");
 
           ctx.fillStyle = grad;
@@ -344,10 +394,28 @@ export function GalaxyCanvas({
           ctx.arc(center.x, center.y, pxRadius * 1.15, 0, Math.PI * 2);
           ctx.fill();
 
+          if (isCore) {
+            const coreRadius = Math.min(110, Math.max(28, pxRadius * 0.38));
+            const coreGlow = ctx.createRadialGradient(
+              center.x,
+              center.y,
+              0,
+              center.x,
+              center.y,
+              coreRadius
+            );
+            coreGlow.addColorStop(0, `rgba(253, 230, 138, ${0.22 * dimOpacity})`);
+            coreGlow.addColorStop(1, "rgba(253, 230, 138, 0)");
+            ctx.fillStyle = coreGlow;
+            ctx.beginPath();
+            ctx.arc(center.x, center.y, coreRadius, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
           // Dashed circular boundary
           ctx.save();
           ctx.setLineDash([4, 6]);
-          ctx.strokeStyle = hexToRgba(cluster.color, (cluster.hasAlert ? 0.38 : 0.24) * dimOpacity);
+          ctx.strokeStyle = hexToRgba(cluster.color, (cluster.hasAlert ? 0.34 : 0.14) * dimOpacity);
           ctx.lineWidth = 1;
           ctx.beginPath();
           ctx.arc(center.x, center.y, pxRadius, 0, Math.PI * 2);
@@ -362,7 +430,6 @@ export function GalaxyCanvas({
         }
 
         // 3. Curved dependency edges + animated directional light streaks (no tiny arrowheads)
-        const nodeById = new Map(data.nodes.map((n) => [n.id, n]));
         const pulsePhase = (timeMs % 1800) / 1800;
 
         for (const edge of data.edges) {

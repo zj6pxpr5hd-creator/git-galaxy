@@ -1,3 +1,4 @@
+import math
 from pathlib import Path
 
 from fastapi.testclient import TestClient
@@ -81,3 +82,41 @@ def test_analyze_temp_repository_and_endpoint(tmp_path: Path) -> None:
     res = client.post("/api/analyze", json={"repoPath": str(tmp_path), "maxCommits": 10})
     assert res.status_code == 200
     assert res.json()["meta"]["totalFiles"] == 2
+
+
+def test_repository_layout_anchors_hubs_and_groups_connected_directories(tmp_path: Path) -> None:
+    files = {
+        "core/hub.ts": 'import "./support";\nexport const hub = true;\n',
+        "core/support.ts": "export const support = true;\n",
+        "api/index.ts": 'import "../core/hub";\n',
+        "ui/page.ts": 'import "../core/hub";\nimport "../api/index";\n',
+        "worker/job.ts": 'import "../core/hub";\n',
+        "orphan/lone.ts": "export const alone = true;\n",
+    }
+    for relative_path, content in files.items():
+        file_path = tmp_path / relative_path
+        file_path.parent.mkdir(parents=True, exist_ok=True)
+        file_path.write_text(content, encoding="utf-8")
+
+    graph = analyze_repository(tmp_path)
+    repeat = analyze_repository(tmp_path)
+    clusters = {cluster.id: cluster for cluster in graph.clusters}
+    repeat_centers = {cluster.id: (cluster.x, cluster.y) for cluster in repeat.clusters}
+    nodes = {node.id: node for node in graph.nodes}
+
+    assert (clusters["core"].x, clusters["core"].y) == (0.0, 0.0)
+    assert repeat_centers == {
+        cluster_id: (cluster.x, cluster.y) for cluster_id, cluster in clusters.items()
+    }
+    assert math.hypot(clusters["api"].x, clusters["api"].y) < math.hypot(
+        clusters["orphan"].x, clusters["orphan"].y
+    )
+    assert nodes["core/hub.ts"].isHub
+    assert math.hypot(nodes["core/hub.ts"].x, nodes["core/hub.ts"].y) < math.hypot(
+        nodes["core/support.ts"].x, nodes["core/support.ts"].y
+    )
+    cluster_list = list(clusters.values())
+    for index, first in enumerate(cluster_list):
+        for second in cluster_list[index + 1 :]:
+            distance = math.hypot(first.x - second.x, first.y - second.y)
+            assert distance >= first.radius + second.radius + 20.0
