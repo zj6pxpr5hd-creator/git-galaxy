@@ -1,0 +1,137 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://git-explorer.dev/schemas/galaxy-graph.v1.json",
+  "title": "GalaxyGraph",
+  "description": "Canonical graph snapshot contract shared between the Python analyzer backend, static demo JSON files, and the React/Sigma.js frontend.",
+  "type": "object",
+  "required": ["version", "meta", "clusters", "nodes", "edges", "commits", "summaries"],
+  "additionalProperties": false,
+  "properties": {
+    "version": {
+      "type": "string",
+      "const": "1.0.0"
+    },
+    "meta": {
+      "type": "object",
+      "required": ["repoName", "branch", "headSha", "generatedAt", "languages", "totalFiles", "totalLoc"],
+      "additionalProperties": false,
+      "properties": {
+        "repoName": { "type": "string" },
+        "branch": { "type": "string" },
+        "headSha": { "type": "string" },
+        "generatedAt": { "type": "string", "format": "date-time" },
+        "languages": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "totalFiles": { "type": "integer", "minimum": 0 },
+        "totalLoc": { "type": "integer", "minimum": 0 },
+        "mode": { "type": "string", "enum": ["static-demo", "live-local"], "default": "static-demo" }
+      }
+    },
+    "clusters": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "label", "path", "x", "y", "radius", "role", "color"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string" },
+          "label": { "type": "string" },
+          "path": { "type": "string" },
+          "x": { "type": "number" },
+          "y": { "type": "number" },
+          "radius": { "type": "number", "minimum": 0 },
+          "role": { "type": "string", "enum": ["core", "api", "worker", "data", "auth", "ui", "config", "test", "other"] },
+          "color": { "type": "string" },
+          "hasAlert": { "type": "boolean", "default": false }
+        }
+      }
+    },
+    "nodes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "path", "label", "clusterId", "language", "loc", "complexity", "churn30d", "isHub", "role", "x", "y"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string" },
+          "path": { "type": "string" },
+          "label": { "type": "string" },
+          "clusterId": { "type": "string" },
+          "language": { "type": "string", "enum": ["typescript", "javascript", "python", "json", "other"] },
+          "sha256": { "type": "string" },
+          "loc": { "type": "integer", "minimum": 0 },
+          "complexity": { "type": "number", "minimum": 0 },
+          "churn30d": { "type": "integer", "minimum": 0 },
+          "isHub": { "type": "boolean" },
+          "isEntryPoint": { "type": "boolean", "default": false },
+          "inCycle": { "type": "boolean", "default": false },
+          "role": { "type": "string", "enum": ["module", "hub", "data", "alert", "external"] },
+          "x": { "type": "number" },
+          "y": { "type": "number" },
+          "exports": {
+            "type": "array",
+            "items": { "type": "string" }
+          }
+        }
+      }
+    },
+    "edges": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "source", "target", "kind"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string" },
+          "source": { "type": "string" },
+          "target": { "type": "string" },
+          "kind": { "type": "string", "enum": ["import", "dynamic-import", "co-change"] },
+          "weight": { "type": "number", "minimum": 0, "default": 1 },
+          "isCircular": { "type": "boolean", "default": false },
+          "symbols": {
+            "type": "array",
+            "items": { "type": "string" }
+          }
+        }
+      }
+    },
+    "commits": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["sha", "shortSha", "message", "author", "timestamp", "filesChanged"],
+        "additionalProperties": false,
+        "properties": {
+          "sha": { "type": "string" },
+          "shortSha": { "type": "string" },
+          "message": { "type": "string" },
+          "author": { "type": "string" },
+          "timestamp": { "type": "string", "format": "date-time" },
+          "relativeTime": { "type": "string" },
+          "insertions": { "type": "integer", "minimum": 0, "default": 0 },
+          "deletions": { "type": "integer", "minimum": 0, "default": 0 },
+          "filesChanged": {
+            "type": "array",
+            "items": { "type": "string" }
+          }
+        }
+      }
+    },
+    "summaries": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "required": ["summary", "riskNote", "model"],
+        "additionalProperties": false,
+        "properties": {
+          "summary": { "type": "string" },
+          "riskNote": { "type": "string" },
+          "model": { "type": "string" },
+          "cachedAt": { "type": "string", "format": "date-time" }
+        }
+      }
+    }
+  }
+}

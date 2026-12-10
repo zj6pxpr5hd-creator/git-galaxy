@@ -1,0 +1,209 @@
+{
+  "version": "1.0.0",
+  "meta": {
+    "repoName": "acme/neural-mesh",
+    "branch": "main",
+    "headSha": "9f3e21b",
+    "generatedAt": "2026-12-08T19:00:00Z",
+    "languages": ["typescript"],
+    "totalFiles": 40,
+    "totalLoc": 8940,
+    "mode": "static-demo"
+  },
+  "clusters": [
+    {
+      "id": "src/core",
+      "label": "src/core",
+      "path": "src/core",
+      "x": -340,
+      "y": 40,
+      "radius": 175,
+      "role": "core",
+      "color": "#38BDF8",
+      "hasAlert": false
+    },
+    {
+      "id": "src/api",
+      "label": "src/api",
+      "path": "src/api",
+      "x": -10,
+      "y": 20,
+      "radius": 155,
+      "role": "api",
+      "color": "#38BDF8",
+      "hasAlert": false
+    },
+    {
+      "id": "src/workers",
+      "label": "src/workers",
+      "path": "src/workers",
+      "x": 290,
+      "y": 140,
+      "radius": 155,
+      "role": "worker",
+      "color": "#FB7185",
+      "hasAlert": true
+    },
+    {
+      "id": "src/data",
+      "label": "src/data",
+      "path": "src/data",
+      "x": -40,
+      "y": -250,
+      "radius": 145,
+      "role": "data",
+      "color": "#A78BFA",
+      "hasAlert": false
+    },
+    {
+      "id": "src/auth",
+      "label": "src/auth",
+      "path": "src/auth",
+      "x": 260,
+      "y": -170,
+      "radius": 135,
+      "role": "auth",
+      "color": "#A78BFA",
+      "hasAlert": false
+    },
+    {
+      "id": "src/ui",
+      "label": "src/ui",
+      "path": "src/ui",
+      "x": -330,
+      "y": -240,
+      "radius": 140,
+      "role": "ui",
+      "color": "#38BDF8",
+      "hasAlert": false
+    }
+  ],
+  "nodes": [
+    { "id": "src/core/orchestrator.ts", "path": "src/core/orchestrator.ts", "label": "orchestrator.ts", "clusterId": "src/core", "language": "typescript", "loc": 1420, "complexity": 24.8, "churn30d": 42, "isHub": true, "isEntryPoint": true, "inCycle": false, "role": "hub", "x": -310, "y": 55, "exports": ["Orchestrator", "runTaskGraph"] },
+    { "id": "src/core/scheduler.ts", "path": "src/core/scheduler.ts", "label": "scheduler.ts", "clusterId": "src/core", "language": "typescript", "loc": 410, "complexity": 14.2, "churn30d": 18, "isHub": false, "isEntryPoint": false, "inCycle": false, "role": "module", "x": -385, "y": 130 },
+    { "id": "src/core/eventBus.ts", "path": "src/core/eventBus.ts", "label": "eventBus.ts", "clusterId": "src/core", "language": "typescript", "loc": 290, "complexity": 9.5, "churn30d": 11, "isHub": true, "isEntryPoint": false, "inCycle": false, "role": "hub", "x": -250, "y": 115 },
+    { "id": "src/core/registry.ts", "path": "src/core/registry.ts", "label": "registry.ts", "clusterId": "src/core", "language": "typescript", "loc": 185, "complexity": 6.4, "churn30d": 7, "isHub": false, "isEntryPoint": false, "inCycle": false, "role": "module", "x": -420, "y": 35 },
+    { "id": "src/core/lifecycle.ts", "path": "src/core/lifecycle.ts", "label": "lifecycle.ts", "clusterId": "src/core", "language": "typescript", "loc": 220, "complexity": 8.1, "churn30d": 9, "isHub": false, "isEntryPoint": false, "inCycle": false, "role": "module", "x": -360, "y": -35 },
+    { "id": "src/core/telemetry.ts", "path": "src/core/telemetry.ts", "label": "telemetry.ts", "clusterId": "src/core", "language": "typescript", "loc": 195, "complexity": 7.0, "churn30d": 14, "isHub": false, "isEntryPoint": false, "inCycle": false, "role": "module", "x": -255, "y": -20 },
+    { "id": "src/core/index.ts", "path": "src/core/index.ts", "label": "index.ts", "clusterId": "src/core", "language": "typescript", "loc": 64, "complexity": 2.1, "churn30d": 4, "isHub": false, "isEntryPoint": true, "inCycle": false, "role": "module", "x": -455, "y": -45 },
+
+    { "id": "src/api/router.ts", "path": "src/api/router.ts", "label": "router.ts", "clusterId": "src/api", "language": "typescript", "loc": 540, "complexity": 16.3, "churn30d": 28, "isHub": true, "isEntryPoint": true, "inCycle": false, "role": "hub", "x": -10, "y": 25 },
+    { "id": "src/api/server.ts", "path": "src/api/server.ts", "label": "server.ts", "clusterId": "src/api", "language": "typescript", "loc": 310, "complexity": 10.4, "churn30d": 15, "isHub": false, "isEntryPoint": true, "inCycle": false, "role": "module", "x": -85, "y": 80 },
+    { "id": "src/api/middleware.ts", "path": "src/api/middleware.ts", "label": "middleware.ts", "clusterId": "src/api", "language": "typescript", "loc": 240, "complexity": 11.2, "churn30d": 12, "isHub": false, "isEntryPoint": false, "inCycle": false, "role": "module", "x": 65, "y": 75 },
+    { "id": "src/api/wsGateway.ts", "path": "src/api/wsGateway.ts", "label": "wsGateway.ts", "clusterId": "src/api", "language": "typescript", "loc": 360, "complexity": 13.8, "churn30d": 21, "isHub": false, "isEntryPoint": false, "inCycle": false, "role": "module", "x": 55, "y": -45 },
+    { "id": "src/api/rateLimit.ts", "path": "src/api/rateLimit.ts", "label": "rateLimit.ts", "clusterId": "src/api", "language": "typescript", "loc": 145, "complexity": 6.8, "churn30d": 5, "isHub": false, "isEntryPoint": false, "inCycle": false, "role": "module", "x": -85, "y": -45 },
+    { "id": "src/api/errors.ts", "path": "src/api/errors.ts", "label": "errors.ts", "clusterId": "src/api", "language": "typescript", "loc": 115, "complexity": 4.2, "churn30d": 3, "isHub": false, "isEntryPoint": false, "inCycle": false, "role": "module", "x": -15, "y": 110 },
+    { "id": "src/api/health.ts", "path": "src/api/health.ts", "label": "health.ts", "clusterId": "src/api", "language": "typescript", "loc": 72, "complexity": 2.4, "churn30d": 2, "isHub": false, "isEntryPoint": false, "inCycle": false, "role": "module", "x": -110, "y": 15 },
+
+    { "id": "src/workers/workerPool.ts", "path": "src/workers/workerPool.ts", "label": "workerPool.ts", "clusterId": "src/workers", "language": "typescript", "loc": 480, "complexity": 18.6, "churn30d": 31, "isHub": true, "isEntryPoint": false, "inCycle": true, "role": "alert", "x": 230, "y": 145 },
+    { "id": "src/workers/astParser.ts", "path": "src/workers/astParser.ts", "label": "astParser.ts", "clusterId": "src/workers", "language": "typescript", "loc": 520, "complexity": 21.0, "churn30d": 27, "isHub": false, "isEntryPoint": false, "inCycle": true, "role": "alert", "x": 340, "y": 190 },
+    { "id": "src/workers/queueRunner.ts", "path": "src/workers/queueRunner.ts", "label": "queueRunner.ts", "clusterId": "src/workers", "language": "typescript", "loc": 330, "complexity": 14.5, "churn30d": 19, "isHub": false, "isEntryPoint": false, "inCycle": true, "role": "alert", "x": 355, "y": 95 },
+    { "id": "src/workers/sandbox.ts", "path": "src/workers/sandbox.ts", "label": "sandbox.ts", "clusterId": "src/workers", "language": "typescript", "loc": 265, "complexity": 12.1, "churn30d": 10, "isHub": false, "isEntryPoint": false, "inCycle": false, "role": "module", "x": 225, "y": 215 },
+    { "id": "src/workers/retryPolicy.ts", "path": "src/workers/retryPolicy.ts", "label": "retryPolicy.ts", "clusterId": "src/workers", "language": "typescript", "loc": 130, "complexity": 5.4, "churn30d": 6, "isHub": false, "isEntryPoint": false, "inCycle": false, "role": "module", "x": 285, "y": 60 },
+    { "id": "src/workers/metrics.ts", "path": "src/workers/metrics.ts", "label": "metrics.ts", "clusterId": "src/workers", "language": "typescript", "loc": 110, "complexity": 4.9, "churn30d": 4, "isHub": false, "isEntryPoint": false, "inCycle": false, "role": "module", "x": 195, "y": 80 },
+
+    { "id": "src/data/schema.ts", "path": "src/data/schema.ts", "label": "schema.ts", "clusterId": "src/data", "language": "typescript", "loc": 390, "complexity": 11.8, "churn30d": 22, "isHub": true, "isEntryPoint": false, "inCycle": false, "role": "data", "x": -35, "y": -230 },
+    { "id": "src/data/repository.ts", "path": "src/data/repository.ts", "label": "repository.ts", "clusterId": "src/data", "language": "typescript", "loc": 310, "complexity": 10.2, "churn30d": 16, "isHub": false, "isEntryPoint": false, "inCycle": false, "role": "data", "x": -105, "y": -275 },
+    { "id": "src/data/cache.ts", "path": "src/data/cache.ts", "label": "cache.ts", "clusterId": "src/data", "language": "typescript", "loc": 205, "complexity": 8.4, "churn30d": 13, "isHub": false, "isEntryPoint": false, "inCycle": false, "role": "data", "x": 35, "y": -280 },
+    { "id": "src/data/migrations.ts", "path": "src/data/migrations.ts", "label": "migrations.ts", "clusterId": "src/data", "language": "typescript", "loc": 180, "complexity": 5.9, "churn30d": 8, "isHub": false, "isEntryPoint": false, "inCycle": false, "role": "data", "x": -45, "y": -335 },
+    { "id": "src/data/serializer.ts", "path": "src/data/serializer.ts", "label": "serializer.ts", "clusterId": "src/data", "language": "typescript", "loc": 140, "complexity": 4.7, "churn30d": 5, "isHub": false, "isEntryPoint": false, "inCycle": false, "role": "data", "x": 45, "y": -195 },
+    { "id": "src/data/config.ts", "path": "src/data/config.ts", "label": "config.ts", "clusterId": "src/data", "language": "typescript", "loc": 95, "complexity": 3.1, "churn30d": 7, "isHub": false, "isEntryPoint": false, "inCycle": false, "role": "data", "x": -115, "y": -195 },
+
+    { "id": "src/auth/guard.ts", "path": "src/auth/guard.ts", "label": "guard.ts", "clusterId": "src/auth", "language": "typescript", "loc": 270, "complexity": 12.6, "churn30d": 14, "isHub": true, "isEntryPoint": false, "inCycle": false, "role": "data", "x": 240, "y": -155 },
+    { "id": "src/auth/jwt.ts", "path": "src/auth/jwt.ts", "label": "jwt.ts", "clusterId": "src/auth", "language": "typescript", "loc": 195, "complexity": 9.1, "churn30d": 6, "isHub": false, "isEntryPoint": false, "inCycle": false, "role": "data", "x": 325, "y": -145 },
+    { "id": "src/auth/rbac.ts", "path": "src/auth/rbac.ts", "label": "rbac.ts", "clusterId": "src/auth", "language": "typescript", "loc": 230, "complexity": 10.5, "churn30d": 9, "isHub": false, "isEntryPoint": false, "inCycle": false, "role": "data", "x": 290, "y": -230 },
+    { "id": "src/auth/session.ts", "path": "src/auth/session.ts", "label": "session.ts", "clusterId": "src/auth", "language": "typescript", "loc": 165, "complexity": 7.2, "churn30d": 5, "isHub": false, "isEntryPoint": false, "inCycle": false, "role": "data", "x": 195, "y": -225 },
+    { "id": "src/auth/oauth.ts", "path": "src/auth/oauth.ts", "label": "oauth.ts", "clusterId": "src/auth", "language": "typescript", "loc": 210, "complexity": 8.9, "churn30d": 4, "isHub": false, "isEntryPoint": false, "inCycle": false, "role": "data", "x": 235, "y": -95 },
+
+    { "id": "src/ui/GalaxyCanvas.tsx", "path": "src/ui/GalaxyCanvas.tsx", "label": "GalaxyCanvas.tsx", "clusterId": "src/ui", "language": "typescript", "loc": 460, "complexity": 15.9, "churn30d": 26, "isHub": true, "isEntryPoint": false, "inCycle": false, "role": "module", "x": -310, "y": -225 },
+    { "id": "src/ui/InspectorDrawer.tsx", "path": "src/ui/InspectorDrawer.tsx", "label": "InspectorDrawer.tsx", "clusterId": "src/ui", "language": "typescript", "loc": 245, "complexity": 8.8, "churn30d": 17, "isHub": false, "isEntryPoint": false, "inCycle": false, "role": "module", "x": -395, "y": -200 },
+    { "id": "src/ui/TimelineScrubber.tsx", "path": "src/ui/TimelineScrubber.tsx", "label": "TimelineScrubber.tsx", "clusterId": "src/ui", "language": "typescript", "loc": 190, "complexity": 7.4, "churn30d": 15, "isHub": false, "isEntryPoint": false, "inCycle": false, "role": "module", "x": -375, "y": -295 },
+    { "id": "src/ui/TopHud.tsx", "path": "src/ui/TopHud.tsx", "label": "TopHud.tsx", "clusterId": "src/ui", "language": "typescript", "loc": 160, "complexity": 5.8, "churn30d": 11, "isHub": false, "isEntryPoint": false, "inCycle": false, "role": "module", "x": -260, "y": -295 },
+    { "id": "src/ui/useTelemetry.ts", "path": "src/ui/useTelemetry.ts", "label": "useTelemetry.ts", "clusterId": "src/ui", "language": "typescript", "loc": 125, "complexity": 5.1, "churn30d": 9, "isHub": false, "isEntryPoint": false, "inCycle": false, "role": "module", "x": -240, "y": -185 },
+    { "id": "src/ui/theme.ts", "path": "src/ui/theme.ts", "label": "theme.ts", "clusterId": "src/ui", "language": "typescript", "loc": 88, "complexity": 2.2, "churn30d": 3, "isHub": false, "isEntryPoint": false, "inCycle": false, "role": "module", "x": -325, "y": -330 },
+    { "id": "src/ui/App.tsx", "path": "src/ui/App.tsx", "label": "App.tsx", "clusterId": "src/ui", "language": "typescript", "loc": 215, "complexity": 7.9, "churn30d": 14, "isHub": false, "isEntryPoint": true, "inCycle": false, "role": "module", "x": -410, "y": -260 },
+    { "id": "src/ui/SearchBar.tsx", "path": "src/ui/SearchBar.tsx", "label": "SearchBar.tsx", "clusterId": "src/ui", "language": "typescript", "loc": 98, "complexity": 3.5, "churn30d": 6, "isHub": false, "isEntryPoint": false, "inCycle": false, "role": "module", "x": -295, "y": -145 },
+    { "id": "src/ui/BlastOverlay.tsx", "path": "src/ui/BlastOverlay.tsx", "label": "BlastOverlay.tsx", "clusterId": "src/ui", "language": "typescript", "loc": 155, "complexity": 6.3, "churn30d": 10, "isHub": false, "isEntryPoint": false, "inCycle": false, "role": "module", "x": -350, "y": -155 }
+  ],
+  "edges": [
+    { "id": "e1", "source": "src/core/scheduler.ts", "target": "src/core/orchestrator.ts", "kind": "import", "weight": 1 },
+    { "id": "e2", "source": "src/core/eventBus.ts", "target": "src/core/orchestrator.ts", "kind": "import", "weight": 1 },
+    { "id": "e3", "source": "src/core/lifecycle.ts", "target": "src/core/orchestrator.ts", "kind": "import", "weight": 1 },
+    { "id": "e4", "source": "src/core/telemetry.ts", "target": "src/core/orchestrator.ts", "kind": "import", "weight": 1 },
+    { "id": "e5", "source": "src/core/index.ts", "target": "src/core/orchestrator.ts", "kind": "import", "weight": 1 },
+    { "id": "e6", "source": "src/api/router.ts", "target": "src/core/orchestrator.ts", "kind": "import", "weight": 1 },
+    { "id": "e7", "source": "src/workers/astParser.ts", "target": "src/core/orchestrator.ts", "kind": "import", "weight": 1 },
+    { "id": "e8", "source": "src/data/schema.ts", "target": "src/core/orchestrator.ts", "kind": "import", "weight": 1 },
+    { "id": "e9", "source": "src/ui/GalaxyCanvas.tsx", "target": "src/core/eventBus.ts", "kind": "import", "weight": 1 },
+    { "id": "e10", "source": "src/ui/useTelemetry.ts", "target": "src/core/telemetry.ts", "kind": "import", "weight": 1 },
+    { "id": "e11", "source": "src/workers/workerPool.ts", "target": "src/core/scheduler.ts", "kind": "import", "weight": 1 },
+    { "id": "e12", "source": "src/api/wsGateway.ts", "target": "src/core/eventBus.ts", "kind": "import", "weight": 1 },
+
+    { "id": "e13", "source": "src/api/server.ts", "target": "src/api/router.ts", "kind": "import", "weight": 1 },
+    { "id": "e14", "source": "src/api/router.ts", "target": "src/api/middleware.ts", "kind": "import", "weight": 1 },
+    { "id": "e15", "source": "src/api/router.ts", "target": "src/api/errors.ts", "kind": "import", "weight": 1 },
+    { "id": "e16", "source": "src/api/router.ts", "target": "src/api/health.ts", "kind": "import", "weight": 1 },
+    { "id": "e17", "source": "src/api/middleware.ts", "target": "src/api/rateLimit.ts", "kind": "import", "weight": 1 },
+    { "id": "e18", "source": "src/api/middleware.ts", "target": "src/auth/guard.ts", "kind": "import", "weight": 1 },
+    { "id": "e19", "source": "src/api/wsGateway.ts", "target": "src/auth/guard.ts", "kind": "import", "weight": 1 },
+
+    { "id": "e20", "source": "src/workers/workerPool.ts", "target": "src/workers/astParser.ts", "kind": "import", "weight": 1, "isCircular": true },
+    { "id": "e21", "source": "src/workers/astParser.ts", "target": "src/workers/queueRunner.ts", "kind": "import", "weight": 1, "isCircular": true },
+    { "id": "e22", "source": "src/workers/queueRunner.ts", "target": "src/workers/workerPool.ts", "kind": "import", "weight": 1, "isCircular": true },
+    { "id": "e23", "source": "src/workers/workerPool.ts", "target": "src/workers/sandbox.ts", "kind": "import", "weight": 1 },
+    { "id": "e24", "source": "src/workers/queueRunner.ts", "target": "src/workers/retryPolicy.ts", "kind": "import", "weight": 1 },
+    { "id": "e25", "source": "src/workers/workerPool.ts", "target": "src/workers/metrics.ts", "kind": "import", "weight": 1 },
+
+    { "id": "e26", "source": "src/data/repository.ts", "target": "src/data/schema.ts", "kind": "import", "weight": 1 },
+    { "id": "e27", "source": "src/data/cache.ts", "target": "src/data/serializer.ts", "kind": "import", "weight": 1 },
+    { "id": "e28", "source": "src/data/migrations.ts", "target": "src/data/schema.ts", "kind": "import", "weight": 1 },
+    { "id": "e29", "source": "src/data/repository.ts", "target": "src/data/config.ts", "kind": "import", "weight": 1 },
+    { "id": "e30", "source": "src/api/router.ts", "target": "src/data/repository.ts", "kind": "import", "weight": 1 },
+    { "id": "e31", "source": "src/workers/astParser.ts", "target": "src/data/cache.ts", "kind": "import", "weight": 1 },
+
+    { "id": "e32", "source": "src/auth/guard.ts", "target": "src/auth/jwt.ts", "kind": "import", "weight": 1 },
+    { "id": "e33", "source": "src/auth/guard.ts", "target": "src/auth/rbac.ts", "kind": "import", "weight": 1 },
+    { "id": "e34", "source": "src/auth/guard.ts", "target": "src/auth/session.ts", "kind": "import", "weight": 1 },
+    { "id": "e35", "source": "src/auth/session.ts", "target": "src/auth/oauth.ts", "kind": "import", "weight": 1 },
+
+    { "id": "e36", "source": "src/ui/App.tsx", "target": "src/ui/GalaxyCanvas.tsx", "kind": "import", "weight": 1 },
+    { "id": "e37", "source": "src/ui/App.tsx", "target": "src/ui/InspectorDrawer.tsx", "kind": "import", "weight": 1 },
+    { "id": "e38", "source": "src/ui/App.tsx", "target": "src/ui/TimelineScrubber.tsx", "kind": "import", "weight": 1 },
+    { "id": "e39", "source": "src/ui/App.tsx", "target": "src/ui/TopHud.tsx", "kind": "import", "weight": 1 },
+    { "id": "e40", "source": "src/ui/GalaxyCanvas.tsx", "target": "src/ui/BlastOverlay.tsx", "kind": "import", "weight": 1 },
+    { "id": "e41", "source": "src/ui/GalaxyCanvas.tsx", "target": "src/ui/theme.ts", "kind": "import", "weight": 1 },
+    { "id": "e42", "source": "src/ui/TopHud.tsx", "target": "src/ui/SearchBar.tsx", "kind": "import", "weight": 1 },
+    { "id": "e43", "source": "src/ui/InspectorDrawer.tsx", "target": "src/ui/useTelemetry.ts", "kind": "import", "weight": 1 }
+  ],
+  "commits": [
+    { "sha": "c81a0fd29e4ae44b1cf0198da4f9c29f3e21b001", "shortSha": "c81a0f", "message": "feat(core): bootstrap task orchestrator & event bus", "author": "edoardo", "timestamp": "2026-11-18T10:15:00Z", "relativeTime": "20d ago", "insertions": 420, "deletions": 12, "filesChanged": ["src/core/orchestrator.ts", "src/core/eventBus.ts", "src/core/index.ts"] },
+    { "sha": "a14d92b29e4ae44b1cf0198da4f9c29f3e21b002", "shortSha": "a14d92", "message": "feat(data): add graph schema and sqlite cache layer", "author": "edoardo", "timestamp": "2026-11-22T14:30:00Z", "relativeTime": "16d ago", "insertions": 310, "deletions": 24, "filesChanged": ["src/data/schema.ts", "src/data/cache.ts", "src/data/repository.ts"] },
+    { "sha": "b72e11c29e4ae44b1cf0198da4f9c29f3e21b003", "shortSha": "b72e11", "message": "feat(auth): implement jwt guard and rbac policies", "author": "edoardo", "timestamp": "2026-11-26T09:40:00Z", "relativeTime": "12d ago", "insertions": 280, "deletions": 40, "filesChanged": ["src/auth/guard.ts", "src/auth/jwt.ts", "src/auth/rbac.ts"] },
+    { "sha": "d09f34a29e4ae44b1cf0198da4f9c29f3e21b004", "shortSha": "d09f34", "message": "feat(workers): wire astParser into workerPool queue", "author": "edoardo", "timestamp": "2026-12-01T16:05:00Z", "relativeTime": "7d ago", "insertions": 395, "deletions": 85, "filesChanged": ["src/workers/workerPool.ts", "src/workers/astParser.ts", "src/workers/queueRunner.ts"] },
+    { "sha": "e55a80d29e4ae44b1cf0198da4f9c29f3e21b005", "shortSha": "e55a80", "message": "feat(api): add websocket telemetry gateway", "author": "edoardo", "timestamp": "2026-12-04T11:20:00Z", "relativeTime": "4d ago", "insertions": 215, "deletions": 30, "filesChanged": ["src/api/router.ts", "src/api/wsGateway.ts", "src/api/middleware.ts"] },
+    { "sha": "f19c44e29e4ae44b1cf0198da4f9c29f3e21b006", "shortSha": "f19c44", "message": "feat(ui): render blast radius pulses on galaxy canvas", "author": "edoardo", "timestamp": "2026-12-07T18:50:00Z", "relativeTime": "1d ago", "insertions": 260, "deletions": 45, "filesChanged": ["src/ui/GalaxyCanvas.tsx", "src/ui/BlastOverlay.tsx", "src/ui/InspectorDrawer.tsx"] },
+    { "sha": "9f3e21b29e4ae44b1cf0198da4f9c29f3e21b007", "shortSha": "9f3e21b", "message": "perf(core): optimize orchestrator fan-out scheduling", "author": "edoardo", "timestamp": "2026-12-08T17:00:00Z", "relativeTime": "2h ago", "insertions": 94, "deletions": 38, "filesChanged": ["src/core/orchestrator.ts", "src/core/scheduler.ts", "src/ui/TimelineScrubber.tsx"] }
+  ],
+  "summaries": {
+    "src/core/orchestrator.ts": {
+      "summary": "Central execution coordinator. Routes telemetry and task graphs across API, worker, and UI layers.",
+      "riskNote": "High blast radius (11 downstream dependents across core, API, workers, and UI). Changes to task-graph signatures require coordinated updates.",
+      "model": "gemini-2.5-flash"
+    },
+    "src/workers/workerPool.ts": {
+      "summary": "Manages pooled background execution slots and dispatches AST parsing jobs to isolated worker sandboxes.",
+      "riskNote": "Participates in a 3-node circular dependency with astParser.ts and queueRunner.ts; extract shared queue types to break the cycle.",
+      "model": "gemini-2.5-flash"
+    },
+    "src/api/router.ts": {
+      "summary": "Primary HTTP route table wiring authentication middleware, rate limiting, and repository queries.",
+      "riskNote": "Entry point for external traffic; route contract changes affect server bootstrap and API error handling.",
+      "model": "gemini-2.5-flash"
+    },
+    "src/data/schema.ts": {
+      "summary": "Defines canonical graph node, edge, and commit schemas shared across persistence and worker caches.",
+      "riskNote": "Schema changes propagate to repository queries, migrations, and orchestrator serialization.",
+      "model": "gemini-2.5-flash"
+    }
+  }
+}

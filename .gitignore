@@ -1,0 +1,22 @@
+# Dependencies
+node_modules/
+.venv/
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Build outputs
+frontend/dist/
+frontend/.vite/
+
+# Local databases & env
+*.db
+*.sqlite
+*.sqlite3
+.env
+.env.local
+
+# OS & editor
+.DS_Store
+.vscode/
+.idea/
