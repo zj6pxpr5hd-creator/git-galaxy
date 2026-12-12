@@ -1,4 +1,5 @@
 import { ChevronLeft, ChevronRight, Pause, Play } from "lucide-react";
+import { GlassPanel, IconButton } from "./ui/Primitives";
 import type { CommitEntry } from "../types/galaxy";
 
 interface TimelineScrubberProps {
@@ -22,37 +23,32 @@ export function TimelineScrubber({
   const isHead = activeIndex === commits.length - 1;
 
   return (
-    <div className="glass-hud fixed bottom-5 left-1/2 z-20 -translate-x-1/2 rounded-2xl px-4 py-3 w-[min(460px,calc(100vw-2.5rem))]">
+    <GlassPanel className="fixed bottom-5 left-1/2 z-20 -translate-x-1/2 rounded-2xl px-4 py-3 w-[min(460px,calc(100vw-2.5rem))]">
       <div className="flex items-center justify-between gap-3">
         <div className="flex items-center gap-1">
-          <button
-            type="button"
+          <IconButton
             onClick={() => onSelectIndex(Math.max(0, activeIndex - 1))}
             disabled={activeIndex <= 0}
-            className="rounded-lg p-1.5 text-slate-300 transition hover:bg-slate-800/80 disabled:opacity-30 cursor-pointer"
             aria-label="Previous commit"
           >
             <ChevronLeft className="h-4 w-4" />
-          </button>
+          </IconButton>
 
-          <button
-            type="button"
+          <IconButton
+            variant="surface"
             onClick={onTogglePlay}
-            className="rounded-lg border border-slate-700/60 bg-slate-800/70 p-1.5 text-sky-300 transition hover:border-sky-400/50 hover:bg-slate-800 cursor-pointer"
             aria-label={isPlaying ? "Pause commit playback" : "Play commit history"}
           >
             {isPlaying ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}
-          </button>
+          </IconButton>
 
-          <button
-            type="button"
+          <IconButton
             onClick={() => onSelectIndex(Math.min(commits.length - 1, activeIndex + 1))}
             disabled={activeIndex >= commits.length - 1}
-            className="rounded-lg p-1.5 text-slate-300 transition hover:bg-slate-800/80 disabled:opacity-30 cursor-pointer"
             aria-label="Next commit"
           >
             <ChevronRight className="h-4 w-4" />
-          </button>
+          </IconButton>
         </div>
 
         <div className="flex items-center gap-2 font-mono text-xs">
@@ -89,6 +85,6 @@ export function TimelineScrubber({
         <span className="truncate">{commit.message}</span>
         <span className="shrink-0 text-slate-500">{commit.filesChanged.length} files</span>
       </div>
-    </div>
+    </GlassPanel>
   );
 }

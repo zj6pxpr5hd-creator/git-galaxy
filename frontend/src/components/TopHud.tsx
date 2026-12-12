@@ -1,12 +1,8 @@
 import { useState } from "react";
 import { Flame, FolderPlus, Loader2, RotateCcw, Search, Sparkles } from "lucide-react";
+import { GlassPanel } from "./ui/Primitives";
 import type { RepoMeta } from "../types/galaxy";
-
-export interface DemoOption {
-  id: string;
-  label: string;
-  url?: string;
-}
+import type { DemoOption } from "../types/repository";
 
 interface TopHudProps {
   meta: RepoMeta;
@@ -58,11 +54,11 @@ export function TopHud({
   return (
     <div className="pointer-events-none fixed top-5 left-5 z-20 flex flex-wrap items-center gap-3">
       {/* Brand + Repo Pill */}
-      <div className="glass-hud pointer-events-auto flex items-center gap-4 rounded-xl px-4 py-2.5">
+      <GlassPanel className="pointer-events-auto flex items-center gap-4 rounded-xl px-4 py-2.5">
         <div className="flex items-center gap-2.5">
           <span className="relative flex h-2.5 w-2.5">
             <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-sky-400 opacity-60" />
-            <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-sky-400 shadow-[0_0_10px_#38BDF8]" />
+            <span className="galaxy-dot-glow relative inline-flex h-2.5 w-2.5 rounded-full bg-sky-400" />
           </span>
           <div className="leading-tight">
             <div className="text-sm font-semibold tracking-tight text-slate-100">
@@ -109,7 +105,7 @@ export function TopHud({
             <span>Generate galaxy</span>
           </button>
         </div>
-      </div>
+      </GlassPanel>
 
       {isOpen && (
         <form
@@ -146,7 +142,7 @@ export function TopHud({
       )}
 
       {/* Controls: Reset, Search, Churn Heatmap */}
-      <div className="glass-hud pointer-events-auto flex items-center gap-2 rounded-xl px-3 py-2">
+      <GlassPanel className="pointer-events-auto flex items-center gap-2 rounded-xl px-3 py-2">
         <button
           type="button"
           onClick={onResetGalaxy}
@@ -188,7 +184,7 @@ export function TopHud({
           <Sparkles className="h-3 w-3 text-violet-400" />
           <span>{meta.totalFiles} files</span>
         </div>
-      </div>
+      </GlassPanel>
     </div>
   );
 }

@@ -4,9 +4,12 @@
   "version": "0.1.0",
   "type": "module",
   "scripts": {
+    "predev": "npm run refresh:demos",
     "dev": "vite",
+    "prebuild": "npm run refresh:demos",
     "build": "tsc -b && vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "refresh:demos": "node scripts/refresh-demo-layouts.mjs"
   },
   "dependencies": {
     "graphology": "^0.25.4",

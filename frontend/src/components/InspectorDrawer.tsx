@@ -1,4 +1,5 @@
 import { AlertTriangle, Crosshair, X } from "lucide-react";
+import { IconButton, StatusBadge } from "./ui/Primitives";
 import type { BlastRadiusHit, GraphNode, NodeSummary } from "../types/galaxy";
 
 interface InspectorDrawerProps {
@@ -30,38 +31,38 @@ export function InspectorDrawer({
         ? "DATA / CONFIG LAYER"
         : "MODULE";
 
-  const badgeStyle = node.inCycle
-    ? "border-rose-400/40 bg-rose-500/15 text-rose-300"
+  const badgeTone = node.inCycle
+    ? "rose"
     : node.isHub
-      ? "border-sky-400/40 bg-sky-500/15 text-sky-300"
+      ? "sky"
       : node.role === "data"
-        ? "border-violet-400/40 bg-violet-500/15 text-violet-300"
-        : "border-slate-600/50 bg-slate-800/70 text-slate-300";
+        ? "violet"
+        : "neutral";
 
   return (
     <aside className="glass-hud fixed top-5 right-5 z-20 flex max-h-[calc(100vh-2.5rem)] w-[360px] flex-col rounded-2xl p-5 text-slate-100">
       {/* Header */}
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2">
-          <span
-            className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 font-mono text-[10px] font-semibold tracking-wider uppercase ${badgeStyle}`}
+          <StatusBadge
+            tone={badgeTone}
+            className="px-2.5 py-0.5 font-mono text-[10px] font-semibold tracking-wider uppercase"
           >
             <span className="h-1.5 w-1.5 rounded-full bg-current" />
             {badgeLabel}
-          </span>
+          </StatusBadge>
           <span className="font-mono text-[11px] text-slate-400 truncate max-w-[100px]">
             {node.clusterId}
           </span>
         </div>
 
-        <button
-          type="button"
+        <IconButton
           onClick={onClose}
-          className="rounded-lg p-1.5 text-slate-400 transition hover:bg-slate-800/80 hover:text-slate-100 cursor-pointer"
+          className="text-slate-400 hover:text-slate-100"
           aria-label="Close inspector"
         >
           <X className="h-4 w-4" />
-        </button>
+        </IconButton>
       </div>
 
       {/* File Path */}

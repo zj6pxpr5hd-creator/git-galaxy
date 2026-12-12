@@ -3,6 +3,7 @@ from pathlib import Path
 
 from fastapi.testclient import TestClient
 
+from app.analyzer.layout import layout_galaxy
 from app.main import app
 from app.models import GalaxyGraph
 
@@ -66,9 +67,30 @@ def test_galaxy_graph_model_roundtrip() -> None:
 
 
 def test_demo_snapshot_validates_against_schema() -> None:
-    demo_path = Path(__file__).resolve().parents[2] / "frontend" / "public" / "demos" / "neural-mesh.json"
+    demo_path = (
+        Path(__file__).resolve().parents[2]
+        / "frontend"
+        / "public"
+        / "demos"
+        / "neural-mesh.json"
+    )
     data = json.loads(demo_path.read_text(encoding="utf-8"))
     graph = GalaxyGraph.model_validate(data)
     assert len(graph.nodes) == 40
     assert len(graph.clusters) == 6
     assert len(graph.commits) == 7
+
+
+def test_bundled_demo_snapshots_use_current_layout() -> None:
+    demo_dir = (
+        Path(__file__).resolve().parents[2] / "frontend" / "public" / "demos"
+    )
+    for demo_path in sorted(demo_dir.glob("*.json")):
+        graph = GalaxyGraph.model_validate_json(demo_path.read_text(encoding="utf-8"))
+        expected = layout_galaxy(graph.model_copy(deep=True))
+        assert [(cluster.x, cluster.y, cluster.radius) for cluster in graph.clusters] == [
+            (cluster.x, cluster.y, cluster.radius) for cluster in expected.clusters
+        ], f"{demo_path.name} clusters are stale; run `npm run refresh:demos`"
+        assert [(node.x, node.y) for node in graph.nodes] == [
+            (node.x, node.y) for node in expected.nodes
+        ], f"{demo_path.name} nodes are stale; run `npm run refresh:demos`"

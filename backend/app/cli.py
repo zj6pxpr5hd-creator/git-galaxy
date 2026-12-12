@@ -4,6 +4,8 @@ import argparse
 from pathlib import Path
 
 from app.analyzer.builder import analyze_repository
+from app.analyzer.layout import layout_galaxy
+from app.models import GalaxyGraph
 
 
 def main() -> None:
@@ -24,6 +26,16 @@ def main() -> None:
         help="Snapshot mode metadata",
     )
 
+    demos_p = sub.add_parser(
+        "refresh-demos",
+        help="Re-layout bundled demo snapshots using the current galaxy layout",
+    )
+    demos_p.add_argument(
+        "--demo-dir",
+        type=Path,
+        help="Directory containing demo snapshot JSON files",
+    )
+
     args = parser.parse_args()
     if args.command == "analyze":
         graph = analyze_repository(
@@ -36,6 +48,25 @@ def main() -> None:
             f"{len(graph.edges)} edges, {len(graph.clusters)} clusters, "
             f"{len(graph.commits)} commits)"
         )
+    elif args.command == "refresh-demos":
+        demo_dir = args.demo_dir or (
+            Path(__file__).resolve().parents[2] / "frontend" / "public" / "demos"
+        )
+        demo_files = sorted(demo_dir.glob("*.json"))
+        if not demo_files:
+            raise FileNotFoundError(f"No demo snapshot JSON files found in {demo_dir}")
+
+        for path in demo_files:
+            graph = GalaxyGraph.model_validate_json(path.read_text(encoding="utf-8"))
+            layout_galaxy(graph)
+            path.write_text(
+                graph.model_dump_json(indent=2, exclude_unset=True),
+                encoding="utf-8",
+            )
+            print(
+                f"Re-laid out {path} ({len(graph.nodes)} files, "
+                f"{len(graph.clusters)} clusters)"
+            )
 
 
 if __name__ == "__main__":

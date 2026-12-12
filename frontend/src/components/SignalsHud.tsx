@@ -1,4 +1,5 @@
 import { AlertCircle, Flame, Orbit } from "lucide-react";
+import { GlassPanel, StatusBadge } from "./ui/Primitives";
 import type { GalaxyGraph, GraphNode } from "../types/galaxy";
 
 interface SignalsHudProps {
@@ -44,19 +45,12 @@ export function SignalsHud({ graph, selectedNodeId, onSelectNode }: SignalsHudPr
   if (items.length === 0) return null;
 
   return (
-    <div className="glass-hud fixed bottom-5 left-5 z-20 hidden md:flex flex-col gap-1.5 rounded-2xl p-3 w-[230px]">
+    <GlassPanel className="fixed bottom-5 left-5 z-20 hidden md:flex flex-col gap-1.5 rounded-2xl p-3 w-[230px]">
       <div className="font-mono text-[10px] font-semibold uppercase tracking-wider text-slate-400 px-1">
         Key Signals
       </div>
       {items.map(({ node, tag, tone, icon }) => {
         const active = selectedNodeId === node.id;
-        const toneClasses =
-          tone === "rose"
-            ? "text-rose-300 border-rose-500/30 bg-rose-500/10"
-            : tone === "amber"
-              ? "text-amber-300 border-amber-500/30 bg-amber-500/10"
-              : "text-sky-300 border-sky-500/30 bg-sky-500/10";
-
         return (
           <button
             key={node.id}
@@ -74,12 +68,16 @@ export function SignalsHud({ graph, selectedNodeId, onSelectNode }: SignalsHudPr
               {icon === "churn" && <Flame className="h-3 w-3 shrink-0 text-amber-400" />}
               <span className="truncate">{node.label}</span>
             </span>
-            <span className={`shrink-0 rounded border px-1.5 py-0.5 text-[9px] ${toneClasses}`}>
+            <StatusBadge
+              tone={tone}
+              shape="tag"
+              className="shrink-0 px-1.5 py-0.5 text-[9px]"
+            >
               {tag}
-            </span>
+            </StatusBadge>
           </button>
         );
       })}
-    </div>
+    </GlassPanel>
   );
 }
