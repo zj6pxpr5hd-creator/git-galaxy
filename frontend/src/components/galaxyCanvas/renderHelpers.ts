@@ -1,6 +1,40 @@
 import type { Settings } from "sigma/settings";
-import type { ClusterNode } from "../../types/galaxy";
+import type { ClusterNode, GalaxyGraph, GraphNode } from "../../types/galaxy";
 import { getGalaxyColors } from "./theme";
+
+export interface GalaxyClusterStats {
+  nodeById: Map<string, GraphNode>;
+  nodeCountByCluster: Map<string, number>;
+  incidentEdgesByCluster: Map<string, number>;
+}
+
+export function getGalaxyClusterStats(data: GalaxyGraph): GalaxyClusterStats {
+  const nodeById = new Map(data.nodes.map((node) => [node.id, node]));
+  const nodeCountByCluster = new Map<string, number>();
+  const incidentEdgesByCluster = new Map<string, number>();
+
+  for (const node of data.nodes) {
+    nodeCountByCluster.set(node.clusterId, (nodeCountByCluster.get(node.clusterId) ?? 0) + 1);
+  }
+  for (const edge of data.edges) {
+    const sourceCluster = nodeById.get(edge.source)?.clusterId;
+    const targetCluster = nodeById.get(edge.target)?.clusterId;
+    if (sourceCluster) {
+      incidentEdgesByCluster.set(
+        sourceCluster,
+        (incidentEdgesByCluster.get(sourceCluster) ?? 0) + 1
+      );
+    }
+    if (targetCluster) {
+      incidentEdgesByCluster.set(
+        targetCluster,
+        (incidentEdgesByCluster.get(targetCluster) ?? 0) + 1
+      );
+    }
+  }
+
+  return { nodeById, nodeCountByCluster, incidentEdgesByCluster };
+}
 
 export function hexToRgba(hex: string, alpha: number): string {
   const clean = hex.replace("#", "");
@@ -38,13 +72,18 @@ export const drawDarkNodeLabel: Settings["defaultDrawNodeLabel"] = (
       settings.labelColor.color ||
     getGalaxyColors().label
     : settings.labelColor.color || getGalaxyColors().label;
+  const rawNode = data.raw as Partial<GraphNode> | undefined;
+  const isHub = rawNode?.isHub === true || rawNode?.isEntryPoint === true;
+  const labelX = isHub ? data.x : data.x + data.size + 5;
+  const labelY = isHub ? data.y + data.size * 2.4 + size : data.y + size / 3;
 
   context.font = `${weight} ${size}px ${font}`;
   context.save();
   context.shadowColor = getGalaxyColors().canvasShadow;
   context.shadowBlur = 4;
   context.fillStyle = color;
-  context.fillText(data.label, data.x + data.size + 5, data.y + size / 3);
+  if (isHub) context.textAlign = "center";
+  context.fillText(data.label, labelX, labelY);
   context.restore();
 };
 

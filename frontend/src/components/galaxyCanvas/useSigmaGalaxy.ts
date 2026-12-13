@@ -33,10 +33,14 @@ export function useSigmaGalaxy({
     const graph = new Graph({ multi: true, type: "directed" });
 
     for (const node of data.nodes) {
-      const baseSize = Math.max(4.5, Math.min(16, 4 + Math.sqrt(node.loc) * 0.28));
+      const baseSize = Math.max(4.5, Math.min(9.5, 4 + Math.sqrt(node.loc) * 0.28));
       const isCoreHub =
         node.clusterId === coreClusterId && (node.isHub || node.isEntryPoint);
-      const size = isCoreHub ? baseSize * 1.3 : baseSize;
+      const size = node.isHub
+        ? Math.min(16, Math.max(isCoreHub ? 12 : 9, baseSize * (isCoreHub ? 1.35 : 1.2)))
+        : node.isEntryPoint
+          ? Math.min(12, Math.max(8, baseSize * 1.1))
+          : baseSize;
       let color = colors.cyan;
       if (node.inCycle || node.role === "alert") color = colors.rose;
       else if (node.role === "data") color = colors.violet;

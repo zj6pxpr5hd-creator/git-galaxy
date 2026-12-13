@@ -2,7 +2,8 @@ import { useEffect, type RefObject } from "react";
 import Sigma from "sigma";
 import type { GalaxyGraph } from "../../types/galaxy";
 import type { GalaxyCanvasState } from "./types";
-import { findCoreClusterId, hexToRgba } from "./renderHelpers";
+import { createClusterNebulaTextures } from "./backdropRenderer";
+import { findCoreClusterId, getGalaxyClusterStats, hexToRgba } from "./renderHelpers";
 import { getGalaxyColors } from "./theme";
 
 interface UseGalaxyOverlayOptions {
@@ -25,28 +26,9 @@ export function useGalaxyOverlay({
     if (!ctx) return;
 
     const colors = getGalaxyColors();
-    const nodeById = new Map(data.nodes.map((node) => [node.id, node]));
-    const nodeCountByCluster = new Map<string, number>();
-    const incidentEdgesByCluster = new Map<string, number>();
-    for (const node of data.nodes) {
-      nodeCountByCluster.set(node.clusterId, (nodeCountByCluster.get(node.clusterId) ?? 0) + 1);
-    }
-    for (const edge of data.edges) {
-      const sourceCluster = nodeById.get(edge.source)?.clusterId;
-      const targetCluster = nodeById.get(edge.target)?.clusterId;
-      if (sourceCluster) {
-        incidentEdgesByCluster.set(
-          sourceCluster,
-          (incidentEdgesByCluster.get(sourceCluster) ?? 0) + 1
-        );
-      }
-      if (targetCluster) {
-        incidentEdgesByCluster.set(
-          targetCluster,
-          (incidentEdgesByCluster.get(targetCluster) ?? 0) + 1
-        );
-      }
-    }
+    const stats = getGalaxyClusterStats(data);
+    const { nodeById, nodeCountByCluster } = stats;
+    const { textures: nebulaTextures, maxNodeCount } = createClusterNebulaTextures(data, stats);
     const coreClusterId = findCoreClusterId(data.clusters);
     let rafId = 0;
 
@@ -65,13 +47,6 @@ export function useGalaxyOverlay({
       ctx.scale(dpr, dpr);
       ctx.clearRect(0, 0, width, height);
 
-      ctx.fillStyle = hexToRgba(colors.star, 0.14);
-      for (let gx = 14; gx < width; gx += 28) {
-        for (let gy = 14; gy < height; gy += 28) {
-          ctx.fillRect(gx, gy, 1, 1);
-        }
-      }
-
       if (sigma) {
         const state = stateRef.current;
         const dimOpacity = state.selectedNodeId ? 0.35 : 1;
@@ -79,33 +54,29 @@ export function useGalaxyOverlay({
         for (const cluster of data.clusters) {
           const center = sigma.graphToViewport({ x: cluster.x, y: cluster.y });
           const edgePt = sigma.graphToViewport({ x: cluster.x + cluster.radius, y: cluster.y });
-          const pxRadius = Math.max(24, Math.hypot(edgePt.x - center.x, edgePt.y - center.y));
+          const clusterRadius = Math.hypot(edgePt.x - center.x, edgePt.y - center.y);
+          const pxRadius = Math.max(24, clusterRadius);
           const nodeCount = nodeCountByCluster.get(cluster.id) ?? 1;
-          const density = Math.min(
-            1,
-            (incidentEdgesByCluster.get(cluster.id) ?? 0) / (nodeCount * 2)
-          );
+          const relativeSize = Math.log1p(nodeCount) / Math.log1p(maxNodeCount);
           const isCore = cluster.id === coreClusterId;
-          const glowStrength = 0.07 + density * 0.11 + (isCore ? 0.08 : 0);
-
-          const nebula = ctx.createRadialGradient(
-            center.x,
-            center.y,
-            pxRadius * 0.1,
-            center.x,
-            center.y,
-            pxRadius * 1.15
-          );
-          nebula.addColorStop(0, hexToRgba(cluster.color, glowStrength * dimOpacity));
-          nebula.addColorStop(0.65, hexToRgba(cluster.color, glowStrength * 0.36 * dimOpacity));
-          nebula.addColorStop(1, hexToRgba(colors.obsidian, 0));
-          ctx.fillStyle = nebula;
-          ctx.beginPath();
-          ctx.arc(center.x, center.y, pxRadius * 1.15, 0, Math.PI * 2);
-          ctx.fill();
+          const nebulaTexture = nebulaTextures.get(cluster.id);
+          if (nebulaTexture) {
+            const nebulaRadius = Math.max(34, clusterRadius * (1.45 + relativeSize * 0.45));
+            ctx.save();
+            ctx.globalAlpha = dimOpacity;
+            ctx.globalCompositeOperation = "screen";
+            ctx.drawImage(
+              nebulaTexture,
+              center.x - nebulaRadius * 1.5,
+              center.y - nebulaRadius * 1.05,
+              nebulaRadius * 3,
+              nebulaRadius * 2.1
+            );
+            ctx.restore();
+          }
 
           if (isCore) {
-            const coreRadius = Math.min(110, Math.max(28, pxRadius * 0.38));
+            const coreRadius = Math.min(64, Math.max(16, pxRadius * 0.24));
             const coreGlow = ctx.createRadialGradient(
               center.x,
               center.y,
@@ -114,7 +85,7 @@ export function useGalaxyOverlay({
               center.y,
               coreRadius
             );
-            coreGlow.addColorStop(0, hexToRgba(colors.gold, 0.22 * dimOpacity));
+            coreGlow.addColorStop(0, hexToRgba(colors.gold, 0.07 * dimOpacity));
             coreGlow.addColorStop(1, hexToRgba(colors.gold, 0));
             ctx.fillStyle = coreGlow;
             ctx.beginPath();
@@ -205,29 +176,6 @@ export function useGalaxyOverlay({
             ctx.lineWidth = 0.9;
             ctx.stroke();
           }
-        }
-
-        for (const node of data.nodes) {
-          if (!node.isHub && !node.isEntryPoint) continue;
-          if (state.selectedNodeId && state.isolated && !state.hopByNode.has(node.id)) continue;
-
-          const point = sigma.graphToViewport({ x: node.x, y: node.y });
-          const isSelected = state.selectedNodeId === node.id;
-          const isDimmed = state.selectedNodeId !== null && !state.hopByNode.has(node.id);
-          const alpha = isDimmed ? 0.15 : isSelected ? 0.95 : 0.55;
-          const ringColor = node.inCycle ? colors.rose : colors.cyan;
-
-          ctx.strokeStyle = hexToRgba(ringColor, alpha);
-          ctx.lineWidth = isSelected ? 1.8 : 1.2;
-          ctx.beginPath();
-          ctx.arc(point.x, point.y, isSelected ? 19 : 14, 0, Math.PI * 2);
-          ctx.stroke();
-
-          ctx.strokeStyle = hexToRgba(ringColor, alpha * 0.45);
-          ctx.lineWidth = 1;
-          ctx.beginPath();
-          ctx.arc(point.x, point.y, isSelected ? 25 : 19, 0, Math.PI * 2);
-          ctx.stroke();
         }
       }
 
