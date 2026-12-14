@@ -27,7 +27,7 @@ export function useGalaxyOverlay({
 
     const colors = getGalaxyColors();
     const stats = getGalaxyClusterStats(data);
-    const { nodeById, nodeCountByCluster } = stats;
+    const { nodeCountByCluster } = stats;
     const { textures: nebulaTextures, maxNodeCount } = createClusterNebulaTextures(data, stats);
     const coreClusterId = findCoreClusterId(data.clusters);
     let rafId = 0;
@@ -48,6 +48,7 @@ export function useGalaxyOverlay({
       ctx.clearRect(0, 0, width, height);
 
       if (sigma) {
+        const graph = sigma.getGraph();
         const state = stateRef.current;
         const dimOpacity = state.selectedNodeId ? 0.35 : 1;
 
@@ -113,9 +114,9 @@ export function useGalaxyOverlay({
 
         const pulsePhase = (timeMs % 1800) / 1800;
         for (const edge of data.edges) {
-          const sourceNode = nodeById.get(edge.source);
-          const targetNode = nodeById.get(edge.target);
-          if (!sourceNode || !targetNode) continue;
+          if (!graph.hasNode(edge.source) || !graph.hasNode(edge.target)) continue;
+          const sourceNode = graph.getNodeAttributes(edge.source);
+          const targetNode = graph.getNodeAttributes(edge.target);
 
           const isActive = state.selectedNodeId !== null && state.activeEdgeIds.has(edge.id);
           if (state.selectedNodeId && state.isolated && !isActive) continue;

@@ -43,7 +43,6 @@ export function createNodeReducer(
       const hop = state.hopByNode.get(nodeKey);
       if (nodeKey === state.selectedNodeId) {
         color = colors.cyan;
-        size *= 1.3;
         zIndex = 10;
         highlighted = true;
       } else if (hop !== undefined) {

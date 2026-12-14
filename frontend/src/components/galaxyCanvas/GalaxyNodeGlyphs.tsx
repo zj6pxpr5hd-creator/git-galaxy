@@ -43,26 +43,12 @@ function NodeGlyph({
         isLocked ? (
           <>
             <circle
-              r="33.6"
-              fill="none"
-              stroke="#a5d8ff"
-              strokeWidth="0.6"
-              strokeOpacity="0.45"
-            />
-            <circle
               r="38"
               fill="none"
               stroke="#a5d8ff"
               strokeWidth="1"
               strokeDasharray="3 5"
               opacity="0.85"
-            />
-            <circle
-              r="44"
-              fill="none"
-              stroke="#a5d8ff"
-              strokeWidth="0.5"
-              opacity="0.32"
             />
             <ellipse
               rx="31.2"
@@ -119,7 +105,7 @@ function NodeGlyph({
       ) : isSatellite ? (
         <g transform="rotate(-24)">
           <circle
-            r="14"
+            r="12"
             fill={`url(#${gradientIds.rose})`}
             opacity="0.65"
           />
@@ -219,6 +205,7 @@ export function GalaxyNodeGlyphs({
     const render = () => {
       const sigma = sigmaRef.current;
       if (sigma) {
+        const graph = sigma.getGraph();
         for (const node of data.nodes) {
           const element = nodeRefs.current.get(node.id);
           const display = sigma.getNodeDisplayData(node.id);
@@ -231,8 +218,15 @@ export function GalaxyNodeGlyphs({
           const isSatellite =
             node.role === "external" || workerClusterIds.has(node.clusterId);
           const isLocked = isHub && selectedNodeId === node.id;
-          const referenceRadius = isHub ? (isLocked ? 16 : 13) : isSatellite ? 6 : 9;
-          const point = sigma.graphToViewport({ x: node.x, y: node.y });
+          const referenceRadius = isHub
+            ? isLocked
+              ? (44 / 27.3) * 13
+              : 13
+            : isSatellite
+              ? 6
+              : 9;
+          const position = graph.getNodeAttributes(node.id);
+          const point = sigma.graphToViewport({ x: position.x, y: position.y });
           const scale = sigma.scaleSize(display.size) / referenceRadius;
 
           element.style.display = "";
@@ -285,8 +279,8 @@ export function GalaxyNodeGlyphs({
           width="340%"
           height="340%"
         >
-          <feGaussianBlur stdDeviation="8" result="blur1" />
-          <feGaussianBlur stdDeviation="18" result="blur2" />
+          <feGaussianBlur stdDeviation="6" result="blur1" />
+          <feGaussianBlur stdDeviation="14" result="blur2" />
           <feMerge>
             <feMergeNode in="blur2" />
             <feMergeNode in="blur1" />
@@ -294,7 +288,7 @@ export function GalaxyNodeGlyphs({
           </feMerge>
         </filter>
         <filter id={hubFilterId} x="-90%" y="-90%" width="280%" height="280%">
-          <feGaussianBlur stdDeviation="5" result="blur" />
+          <feGaussianBlur stdDeviation="4" result="blur" />
           <feMerge>
             <feMergeNode in="blur" />
             <feMergeNode in="SourceGraphic" />
